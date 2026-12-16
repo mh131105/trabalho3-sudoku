@@ -1,229 +1,121 @@
-# Trabalho 3 — Raciocínio em NeSy AI: Sudoku 4x4 com LTN, LBM e MaxSAT
+# Trabalho 3 — Raciocínio em NeSy AI com Sudoku 4×4
 
-**Disciplina:** Inteligência Artificial Neuro-Simbólica
-**Professor:** Edjard Mota — ICOMP/UFAM
-**Prazo:** 3 semanas (ver ENUNCIADO.pdf)
+Fundamentos de IA · ICOMP/UFAM · Prof. Edjard Mota · 2026
 
-Este é um template. Faça fork e entregue o link do seu repositório GitHub.
+Uma mesma base de conhecimento orienta a otimização por gradiente da LTN,
+a amostragem da LBM e o reparo de pistas por MaxSAT. A base tem 64 variáveis
+e 448 cláusulas para as regras de célula, linha, coluna e bloco. Cada pista
+acrescenta uma cláusula unitária.
 
----
+[Enunciado](ENUNCIADO.pdf) · [Teoria](docs/teoria.md) · [Resumo de NeSy AI](docs/neurosymbolic_resumo.md) · [Análise e rastros](docs/ANALISE.md) · [Resultados individuais](results.csv)
 
-## O que é este trabalho
+## Instalação e verificação
 
-O material da disciplina apresenta o Sudoku como exemplo de raciocínio em
-NeSy AI (slides 7–15), mostra que RBM é um modelo generativo (slide 16) e
-que LBM estende RBM com restrições lógicas (slides 18–19).
-
-Você deve implementar e comparar **três formas de raciocinar** sobre a
-mesma base de conhecimento (as regras do Sudoku):
-
-1. **LTN** — raciocínio por diferenciação (gradiente).
-2. **LBM** — raciocínio por amostragem (SA). Como LBM estende um RBM
-   (modelo generativo), ele gera soluções.
-3. **MaxSAT repair** — raciocínio simbólico sobre a KB: quando LTN ou
-   LBM ficam presos, o MaxSAT identifica quais pistas relaxar e
-   re-invoca o solver.
-
----
-
-## Escopo
-
-- Sudoku 4x4 (16 células, 4 blocos 2x2, valores 1–4).
-- 64 variáveis proposicionais x[r,c,k].
-- KB com 448 cláusulas base (+ uma unitária por célula pré-preenchida).
-
----
-
-## Instalação
-
-Requer Python 3.10+.
+Use Python 3.10 ou superior. Os testes foram executados com Python 3.12.12
+em CPU Apple M4 Pro, macOS 15.7.7. Na raiz do projeto, execute os comandos
+abaixo. No Windows, ative o ambiente com `.venv\Scripts\activate`.
 
 ```bash
-python3.10 -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-No Windows, o comando de ativação é:
-
-```bash
-.venv\Scripts\activate
-```
-
----
-
-## Verificação rápida da instalação
-
-Com o ambiente virtual ativo, execute:
-
-```bash
+python -m pip install -r requirements.txt
 python -m sudoku.kb
 ```
 
-Deve aparecer um `NotImplementedError` — **isso é o esperado**, porque as
-funções ainda são stubs vazios que você vai implementar. Se aparecer esse
-erro, sua instalação está correta.
+A última linha verifica a contagem e imprime `64 variáveis e 448 cláusulas sem pistas.`
+O pacote `ltntorch` fornece o módulo `ltn` usado com PyTorch. O pacote de
+distribuição chamado `ltn` usa TensorFlow. O ambiente de medição usou
+LTNtorch 1.0.2, PyTorch 2.15.0, NumPy 2.5.5 e pandas 3.1.2.
 
----
+## Reprodução
 
-## Estrutura do repositório
-
-```
-trabalho3-sudoku/
-├── README.md                        ← este arquivo (atualize ao terminar)
-├── ENUNCIADO.tex / .pdf             ← enunciado completo
-├── requirements.txt
-├── .gitignore
-├── docs/
-│   ├── teoria.md                    ← leitura obrigatória
-│   ├── neurosymbolic_resumo.md      ← resumo de NeSy AI
-│   └── ANALISE.md                   ← template que você preenche (entrega)
-├── sudoku/
-│   ├── __init__.py
-│   ├── kb.py                        ← cláusulas R1–R5 (TODO)
-│   ├── ltn_solver.py                ← solucionador LTN (TODO em R2–R4)
-│   ├── lbm_solver.py                ← solucionador LBM (TODO)
-│   ├── maxsat_repair.py             ← laço MaxSAT (TODO)
-│   ├── experiments.py               ← reprodução dos experimentos (TODO)
-│   └── _grader.py                   ← NÃO MODIFICAR (uso do professor)
-└── data/
-    └── sample_boards.csv            ← 6 tabuleiros de exemplo
-```
-
----
-
-## Validação cruzada com SAT solver (opcional, recomendado)
-
-A função `write_cnf` em `sudoku/kb.py` exporta sua KB para o formato
-DIMACS CNF, que qualquer SAT solver entende. Isso serve para **validar
-sua KB de forma independente** do `_grader.py`: se o Minisat disser
-`SATISFIABLE`, sua KB está correta.
-
-### Como rodar
-
-**Passo 1 — Gerar o arquivo `.cnf` a partir do seu tabuleiro**
-
-Abra o terminal na raiz do projeto e execute:
+### Verificação rápida com a amostra original
 
 ```bash
-python3 -c "
-from sudoku.kb import build_kb, write_cnf
-board = [[1,0,0,0],[0,0,4,0],[0,3,0,0],[0,0,0,2]]
-kb = build_kb(board)
-write_cnf(kb, 'sudoku.cnf')
-print(f'KB gerada com {len(kb)} cláusulas')
-"
+python -m sudoku.experiments --benchmark data/sample_boards.csv --out out.csv --methods ltn lbm ltn+maxsat lbm+maxsat --timeout 120
 ```
 
-Isso cria o arquivo `sudoku.cnf` na raiz do projeto.
+Sem outras opções, o programa usa a semente 0 e a heurística `degree`.
+O arquivo tem seis tabuleiros e o comando produz 24 linhas de dados.
+Os índices 2 e 4 da amostra são inconsistentes. Uma grade que só resolve
+o problema depois da remoção de uma pista pode ter `solved_relaxed=True`
+e `solved=False`.
 
-**Passo 2 — Instalar um SAT solver (uma vez só)**
-
-No macOS (via Homebrew):
+### Protocolo completo
 
 ```bash
-brew install minisat
+python -m sudoku.experiments --benchmark data/benchmark.csv --out out.csv --methods ltn lbm ltn+maxsat lbm+maxsat --timeout 120 --seed 0 1 2 --heuristics degree random greedy
 ```
 
-No Linux (Ubuntu/Debian):
+Compare `out.csv` com o [CSV da medição](results.csv). O programa imprime
+um resumo por dificuldade, método e heurística. Acrescente `--trace` para
+imprimir também os rastros em JSON, um por execução, antes do resumo.
+Os tempos variam com a máquina e a carga do sistema.
 
-```bash
-sudo apt install minisat
-```
+O [benchmark](data/benchmark.csv) contém dez grades fáceis, dez médias e dez
+difíceis com 9, 6 e 4 pistas, respectivamente. Cada linha traz 16 inteiros em
+ordem de leitura e o rótulo de dificuldade, sem cabeçalho. Zero indica
+célula livre. A [análise](docs/ANALISE.md) explica a geração e a validação.
+Para cada combinação de grade e semente, o programa executa dois métodos
+diretos e seis combinações com reparo. São 720 medições após o aquecimento.
 
-Alternativa em Python (funciona em qualquer sistema):
-
-```bash
-pip install python-sat
-```
-
-**Passo 3 — Rodar o solver no arquivo `.cnf`**
-
-Com Minisat:
-
-```bash
-minisat sudoku.cnf resultado.txt
-```
-
-Saída esperada:
-
-```
-SATISFIABLE
-```
-
-Ou, se usar `python-sat`:
-
-```bash
-python3 -c "
-from pysat.solvers import Minisat22
-with open('sudoku.cnf') as f:
-    lines = [l for l in f if not l.startswith('p') and not l.startswith('c')]
-with Minisat22(bootstrap_with=[[int(x) for x in l.split()[:-1]] for l in lines]) as s:
-    print('SATISFIABLE' if s.solve() else 'UNSATISFIABLE')
-"
-```
-
-### Interpretando o resultado
-
-| Resposta | Significado |
+| Componente | Configuração experimental |
 |---|---|
-| `SATISFIABLE` | Sua KB está correta e o tabuleiro tem solução |
-| `UNSATISFIABLE` | Sua KB tem erro (regra mal codificada) OU o tabuleiro é inconsistente |
+| [KB](sudoku/kb.py) | R1–R4 em grupos de 112 cláusulas, seguidas por R5. Índices lógicos de 1 a 4. |
+| [LTN](sudoku/ltn_solver.py) | Adam, taxa de aprendizado 0,1, até 200 atualizações por chamada e peso 10 para as pistas. |
+| [LBM](sudoku/lbm_solver.py) | Peso 10, até 3 cadeias de 20.000 passos, temperatura geométrica de 5 a 0,05. |
+| [MaxSAT](sudoku/maxsat_repair.py) | Até 10 reparos, uma pista por vez. A mesma semente é reutilizada em cada chamada ao solucionador. |
+| [Experimentos](sudoku/experiments.py) | Limite de 120 s por execução, compartilhado entre as tentativas de reparo. |
 
-Se o `_grader.py` disser OK mas o Minisat disser `UNSATISFIABLE`,
-há um bug na sua KB.
+## Resultados
 
-### Onde encaixar no seu código
+Cada linha considera 30 tabuleiros e três sementes. A taxa de solução exige
+todas as pistas originais. As médias incluem as tentativas sem sucesso.
+Os passos contam atualizações de Adam ou propostas de Metropolis, incluindo
+reinícios e novas chamadas durante o reparo.
 
-Se quiser integrar no `experiments.py`, adicione ao final de `run_one`:
+| Método | Heurística | Resolvidos | Taxa | Tempo médio (s) | Passos médios | Violações médias | Reparos médios |
+|---|---|---:|---:|---:|---:|---:|---:|
+| LTN | — | 74/90 | 82,22% | 0,05034 | 51,01 | 1,467 | 0 |
+| LBM | — | 88/90 | 97,78% | 0,01403 | 3851,81 | 0,089 | 0 |
+| LTN + MaxSAT | degree | 83/90 | 92,22% | 0,07499 | 75,86 | 0,178 | 0,244 |
+| LTN + MaxSAT | random | 79/90 | 87,78% | 0,07730 | 78,04 | 0,300 | 0,244 |
+| LTN + MaxSAT | greedy | 82/90 | 91,11% | 0,07680 | 77,57 | 0,256 | 0,244 |
+| LBM + MaxSAT | degree | 89/90 | 98,89% | 0,01513 | 4075,12 | 0,011 | 0,022 |
+| LBM + MaxSAT | random | 89/90 | 98,89% | 0,01435 | 3853,42 | 0,011 | 0,022 |
+| LBM + MaxSAT | greedy | 89/90 | 98,89% | 0,01436 | 3853,42 | 0,011 | 0,022 |
 
-```python
-from sudoku.kb import write_cnf
-write_cnf(build_kb(board), f"sudoku_{board_idx}.cnf")
-```
+Use `board_idx` (a partir de zero) e `seed` para parear os métodos.
+`board` separa as linhas da grade por barras. `R1` a `R5` discriminam
+as cláusulas violadas e somam `n_viol`. `iters` conta os passos,
+`n_repairs` conta as rodadas de reparo e `timed_out` sinaliza o limite de tempo.
+Para obter a média de passos **até convergir**, filtre `solved=True` antes
+de calcular a média de `iters`.
 
-Isso salva um `.cnf` por instância, útil para debug.
+## Verificações adicionais
 
----
-
-## Como rodar os experimentos
-
-Depois de implementar tudo, execute a partir da raiz do projeto:
+Para reproduzir a geração sem pistas, execute na raiz do projeto.
 
 ```bash
-python -m sudoku.experiments \
-    --benchmark data/sample_boards.csv \
-    --out results.csv \
-    --methods ltn lbm ltn+maxsat lbm+maxsat \
-    --timeout 120
+python -c "from sudoku.experiments import run_one
+for seed in range(3):
+    result = run_one([[0]*4 for _ in range(4)], 'lbm', seed=seed)
+    print(seed, result['board'], result['n_viol'], result['iters'])"
 ```
 
-Isso gera `results.csv` com uma linha por (tabuleiro × método).
+Para validar a codificação DIMACS de forma independente, instale
+opcionalmente `python-sat`. O teste enumera os modelos da amostra original.
 
----
+```bash
+python -m pip install python-sat
+python -c "from pysat.formula import CNF
+from pysat.solvers import Minisat22
+from sudoku.experiments import load_benchmark
+from sudoku.kb import build_kb, write_cnf
+for i, board in enumerate(load_benchmark('data/sample_boards.csv').board):
+    write_cnf(build_kb(board), 'sudoku.cnf')
+    with Minisat22(bootstrap_with=CNF(from_file='sudoku.cnf').clauses) as solver:
+        print(i, sum(1 for _ in solver.enum_models()))"
+```
 
-## Entregáveis (no seu repositório GitHub)
-
-1. Código com **todos os `TODO`/`NotImplementedError` resolvidos**.
-2. `docs/ANALISE.md` preenchido (≥ 1200 palavras).
-3. `README.md` **atualizado** com:
-   - instruções de reprodução dos seus experimentos;
-   - tabela com os resultados obtidos;
-   - link para o vídeo de demonstração (opcional).
-4. (Opcional, +5%) `relatorio.pdf` ≤ 6 páginas, formato SBC.
-
----
-
-## Equipes
-
-- **3 a 6 pessoas**.
-- Um repositório por equipe.
-- O `ANALISE.md` deve indicar **quem escreveu qual seção**.
-- Discussão entre equipes é permitida; **compartilhar código é proibido**.
-
----
-
-## Dúvidas
-
-- Abra uma **issue** no repositório da disciplina.
-- Ou mande e-mail para `edjard@icomp.ufam.edu.br`.
+As contagens esperadas, na ordem do arquivo, são **1, 1, 0, 1, 0 e 2**.
