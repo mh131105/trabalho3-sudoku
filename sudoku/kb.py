@@ -1,13 +1,15 @@
 """Geração programática da KB do Sudoku 4x4."""
 from __future__ import annotations
 from itertools import combinations
+from numbers import Integral
 from typing import List, Tuple
 
 N = 4
 BLOCK = 2
 N_BLOCKS = 4
 Literal = Tuple[int, int, int, int]
-Clause  = List[Literal]
+Clause = List[Literal]
+INDICES = range(1, N + 1)
 
 
 def block_cells(b: int) -> List[Tuple[int, int]]:
@@ -23,76 +25,96 @@ def block_of(r: int, c: int) -> int:
     return ((r - 1) // BLOCK) * BLOCK + ((c - 1) // BLOCK) + 1
 
 
-# R1 (TODO)
+def _at_most_one(positives: Clause) -> List[Clause]:
+    """Cada par de alternativas gera uma cláusula ¬xᵢ ∨ ¬xⱼ."""
+    negatives = [(r, c, k, -1) for r, c, k, _ in positives]
+    return [[a, b] for a, b in combinations(negatives, 2)]
+
+
+# R1
 def clause_cell_has_value(r: int, c: int) -> Clause:
     """R1a: x_{r,c,1} OR x_{r,c,2} OR x_{r,c,3} OR x_{r,c,4}."""
-    # TODO
-    raise NotImplementedError
+    return [(r, c, k, +1) for k in INDICES]
 
 
 def clause_cell_unique(r: int, c: int) -> List[Clause]:
     """R1b: C(4,2) = 6 cláusulas binárias NOT(x_{r,c,k1} AND x_{r,c,k2})."""
-    # TODO
-    raise NotImplementedError
+    return _at_most_one(clause_cell_has_value(r, c))
 
 
-# R2 (TODO)
+# R2
 def clause_row_has_value(r: int, k: int) -> Clause:
     """R2a: x_{r,1,k} OR x_{r,2,k} OR x_{r,3,k} OR x_{r,4,k}."""
-    # TODO
-    raise NotImplementedError
+    return [(r, c, k, +1) for c in INDICES]
 
 
 def clause_row_unique(r: int, k: int) -> List[Clause]:
     """R2b: 6 cláusulas binárias sobre pares de colunas."""
-    # TODO
-    raise NotImplementedError
+    return _at_most_one(clause_row_has_value(r, k))
 
 
-# R3 (TODO)
+# R3
 def clause_col_has_value(c: int, k: int) -> Clause:
     """R3a: x_{1,c,k} OR x_{2,c,k} OR x_{3,c,k} OR x_{4,c,k}."""
-    # TODO
-    raise NotImplementedError
+    return [(r, c, k, +1) for r in INDICES]
 
 
 def clause_col_unique(c: int, k: int) -> List[Clause]:
     """R3b: 6 cláusulas binárias sobre pares de linhas."""
-    # TODO
-    raise NotImplementedError
+    return _at_most_one(clause_col_has_value(c, k))
 
 
-# R4 (TODO)
+# R4
 def clause_block_has_value(b: int, k: int) -> Clause:
     """R4a: OR_{(r,c) em block(b)} x_{r,c,k}."""
-    # TODO
-    raise NotImplementedError
+    return [(r, c, k, +1) for r, c in block_cells(b)]
 
 
 def clause_block_unique(b: int, k: int) -> List[Clause]:
     """R4b: 6 cláusulas binárias para pares distintos do bloco."""
-    # TODO
-    raise NotImplementedError
+    return _at_most_one(clause_block_has_value(b, k))
 
 
-# R5 (TODO)
+# R5
 def clause_prefilled(board: List[List[int]]) -> List[Clause]:
     """R5: para cada (r,c) com board[r-1][c-1] = k != 0, emite [(r,c,k,+1)]."""
-    # TODO
-    raise NotImplementedError
+    if len(board) != N or any(len(row) != N for row in board):
+        raise ValueError(f"O tabuleiro deve ter dimensões {N}×{N}.")
+    clues = []
+    for r, row in enumerate(board, 1):
+        for c, k in enumerate(row, 1):
+            if not isinstance(k, Integral) or not 0 <= k <= N:
+                raise ValueError(f"Valor inválido em ({r}, {c}). Use inteiros de 0 a {N}.")
+            if k:
+                clues.append([(r, c, int(k), +1)])
+    return clues
 
 
-# KB completa (TODO)
+# KB completa
 def build_kb(board: List[List[int]]) -> List[Clause]:
     """KB = R1 U R2 U R3 U R4 U R5. Contagem esperada: 448 + p."""
-    # TODO
-    raise NotImplementedError
+    # A ordem é fixa para que cada violação possa ser atribuída à sua regra.
+    rules = (
+        (clause_cell_has_value, clause_cell_unique),
+        (clause_row_has_value, clause_row_unique),
+        (clause_col_has_value, clause_col_unique),
+        (clause_block_has_value, clause_block_unique),
+    )
+    clauses = []
+    for has_value, unique in rules:
+        for i in INDICES:
+            for j in INDICES:
+                clauses.append(has_value(i, j))
+                clauses.extend(unique(i, j))
+    clauses.extend(clause_prefilled(board))
+    return clauses
 
 
 # DIMACS
 def var_index(r: int, c: int, k: int) -> int:
     """(r,c,k) 1-indexado -> inteiro 1..64 para DIMACS."""
     return (r - 1) * (N * N) + (c - 1) * N + k
+
 
 def write_cnf(clauses: List[Clause], path: str) -> None:
     """Exporta a KB para o formato DIMACS CNF.
@@ -118,3 +140,9 @@ def write_cnf(clauses: List[Clause], path: str) -> None:
                 idx = var_index(r, c, k)
                 lits.append(idx if sign == +1 else -idx)
             f.write(" ".join(map(str, lits)) + " 0\n")
+
+
+if __name__ == "__main__":
+    kb = build_kb([[0] * N for _ in range(N)])
+    assert len(kb) == 448 and {var_index(*lit[:3]) for cl in kb for lit in cl} == set(range(1, 65))
+    print(f"{N ** 3} variáveis e {len(kb)} cláusulas sem pistas.")
