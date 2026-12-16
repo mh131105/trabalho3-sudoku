@@ -19,7 +19,7 @@ from .ltn_solver import solve as solve_ltn
 from .maxsat_repair import HEURISTICS, repair, violated_clauses
 
 METHODS = ("ltn", "lbm", "ltn+maxsat", "lbm+maxsat")
-# ponytail: no 4×4 cada regra ocupa 16 grupos de 7 cláusulas consecutivas.
+# no 4×4 cada regra ocupa 16 grupos de 7 cláusulas consecutivas.
 CLAUSES_PER_RULE = 16 * 7
 
 
