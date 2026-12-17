@@ -188,7 +188,7 @@ A satisfação contínua pode subir enquanto a grade projetada ainda contém rep
 
 Por fim, três sementes e dez entradas por nível permitem examinar casos concretos, mas dão pouca informação sobre eventos raros. Os resultados dependem da inicialização, do orçamento de cada método, da implementação e da máquina usada para os testes.
 
-## 4. Trace de resolução
+## 4. Trace de resolução — por Samuel Mendes Izumisawa
 
 Cada barra separa duas linhas da grade. O zero indica uma casa livre, e as coordenadas das pistas começam em 1. A rodada 0 é a primeira chamada do solucionador. A coluna **Liberada** indica a pista retirada antes da próxima chamada. As violações **originais** incluem todas as pistas e as **ativas** só incluem as que continuam obrigatórias, sempre com R1 a R4.
 
