@@ -61,7 +61,7 @@ Cada entrada difícil admitia entre duas e dez soluções. Essa liberdade aument
 
 Cada heurística recebeu as mesmas 90 entradas da LTN e 90 da LBM. Em 162, a proposta inicial já satisfazia a base. Das 18 falhas restantes, uma não envolvia pista ativa em nenhuma cláusula violada, no índice 22 com a semente 2 da LTN. Restaram 17 oportunidades efetivas de intervenção por heurística. Cada estratégia fez 24 reparos, ou 1,41 por execução em que houve intervenção. A diferença veio das pistas escolhidas.
 
-## 3. Discussão — por `________________________`
+## 3. Discussão — por Lucas Melo dos Santos e
 
 ### 3.1 Comparação direta LTN × LBM
 
