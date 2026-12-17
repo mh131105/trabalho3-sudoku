@@ -188,7 +188,7 @@ A satisfação contínua pode subir enquanto a grade projetada ainda contém rep
 
 Por fim, três sementes e dez entradas por nível permitem examinar casos concretos, mas dão pouca informação sobre eventos raros. Os resultados dependem da inicialização, do orçamento de cada método, da implementação e da máquina usada para os testes.
 
-## 4. Trace de resolução — por `________________________`
+## 4. Trace de resolução
 
 Cada barra separa duas linhas da grade. O zero indica uma casa livre, e as coordenadas das pistas começam em 1. A rodada 0 é a primeira chamada do solucionador. A coluna **Liberada** indica a pista retirada antes da próxima chamada. As violações **originais** incluem todas as pistas e as **ativas** só incluem as que continuam obrigatórias, sempre com R1 a R4.
 
@@ -407,7 +407,7 @@ A energia chegou a 40 no passo 41 da primeira chamada e nenhuma das três cadeia
 
 A amostra de índice 4 não tem modelo com todas as pistas. Ao liberar (1,4), a LBM substituiu 2 por 4. O resultado resolve a base relaxada e conserva uma violação de R5 na original. Como a base original é insatisfatível e bastou retirar uma pista, neste caso o reparo foi mínimo.
 
-## 5. Referências consultadas — por `________________________`
+## 5. Referências consultadas
 
 - Edjard Mota. [Trabalho 3 — Raciocínio em NeSy AI, Sudoku 4×4 com LTN, LBM e MaxSAT](../ENUNCIADO.pdf). ICOMP/UFAM, 2026. Especificação das regras e do protocolo experimental.
 - Material da disciplina. [Teoria de LTN, LBM e MaxSAT](teoria.md) e [resumo de raciocínio em inteligência artificial neuro-simbólica](neurosymbolic_resumo.md).
