@@ -4,7 +4,7 @@
 
 **Repositório** · [mh131105/trabalho3-sudoku](https://github.com/mh131105/trabalho3-sudoku)
 
-## 1. Contexto e abordagens — por `________________________`
+## 1. Contexto e abordagens — por Matheus Henrique de Oliveira Garcia
 
 No Sudoku, preencher uma casa restringe as escolhas na mesma linha, na mesma coluna e no mesmo bloco. Se já existe um 2 na primeira linha, por exemplo, três possibilidades deixam de existir de uma vez. A representação proposicional torna essa dependência explícita. Para cada grupo de quatro alternativas, uma cláusula exige que alguma seja verdadeira e seis excluem os pares incompatíveis. Repetir essa construção para células, linhas, colunas e blocos produz as 448 cláusulas de R1 a R4. As pistas entram em R5.
 
