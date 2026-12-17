@@ -10,7 +10,7 @@ No Sudoku, preencher uma casa restringe as escolhas na mesma linha, na mesma col
 
 A LTN atribui um grau de verdade a cada uma das 64 proposições. O gradiente indica como ajustar esses graus para aumentar a satisfação conjunta. A LBM atribui energia a uma configuração inteira e amostra mudanças com preferência por estados de menor energia. Seu caráter generativo vem da possibilidade de produzir grades a partir da distribuição definida pelas regras, inclusive sem pistas. O reparo inspirado em MaxSAT intervém quando uma proposta falha. Ele localiza as cláusulas violadas, libera uma pista envolvida e chama o mesmo solucionador novamente.
 
-## 2. Resultados — por `________________________`
+## 2. Resultados — por Matheus Henrique de Oliveira Garcia
 
 O [arquivo experimental](../data/benchmark.csv) contém 30 tabuleiros distintos. Para construí-lo, enumeramos em ordem lexicográfica as permutações de 1 a 4 que podem formar quatro linhas distintas e filtramos as combinações que satisfazem colunas e blocos. Restaram 288 grades completas. Com `random.Random(2026)`, sorteamos uma grade por vez com `choice` e escolhemos com `sample(range(16), p)` as posições preservadas. Usamos dez sorteios por nível, na ordem fácil, médio e difícil, com 9, 6 e 4 pistas. Essa classificação mede a quantidade de informação disponível. Ela não estima quantas deduções uma pessoa faria.
 
