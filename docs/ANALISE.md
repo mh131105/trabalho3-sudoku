@@ -1,6 +1,6 @@
 # Análise Crítica — Trabalho 3
 
-**Equipe** · `____________________________________________________________`
+**Equipe** · Matheus Garcia, Gabriel Gregório, Lucas Melo, Murillo Rafael, Samuel Castro e Samuel Izumisawa
 
 **Repositório** · [mh131105/trabalho3-sudoku](https://github.com/mh131105/trabalho3-sudoku)
 
@@ -152,7 +152,7 @@ As colunas R1 a R5 contam cláusulas. Uma repetição pode violar a exclusão de
 
 #### 6. Quando a LTN foi melhor?
 
-Nos seis pares em que a LTN foi mais rápida, a LBM esgotou a primeira cadeia e precisou iniciar outra. No índice 16 com semente 0, bastaram sete atualizações de Adam, cerca de 8,81 ms. A LBM precisou de 20.028 propostas, cerca de 62,09 ms. A LTN também foi a única a satisfazer todas as pistas nos índices 20 e 21 com a semente 2.
+Nos seis pares em que a LTN foi mais rápida, a LBM esgotou a primeira cadeia e precisou iniciar outra. No índice 16 com semente 0, bastaram sete atualizações de Adam, cerca de 8,81 ms. A LBM precisou de 20.028 propostas, cerca de 62,09 ms. Com a semente 2, só a LTN resolveu os tabuleiros 20 e 21. A LBM preservou todas as pistas, mas violou quatro cláusulas de coluna (R3) em cada caso.
 
 A perda combina `1 − SatAgg(R1, R2, R3, R4)` com dez vezes a soma dos erros quadráticos nas proposições fixadas. A conjunção usa produto. A existência usa a disjunção probabilística `1 − ∏(1 − x)` e a quantificação universal usa a média de potência dos erros com expoente 2. Isso permite que várias alternativas contribuam para o gradiente. Todos os graus são atualizados juntos, o que ajuda quando poucas decisões estão em aberto. A verificação discreta determina a parada.
 
@@ -343,7 +343,7 @@ A primeira grade repetia 1 na primeira linha e 2 na segunda. Ao liberar (1,1), a
 
 **Solução final** `4132/3214/1423/2341` · **2 reparos** · 442 passos no total.
 
-A primeira intervenção reduziu as violações de doze para seis. A segunda mudou a configuração das duas últimas linhas. Os valores 3 e 4 das pistas liberadas em (2,1) e (3,4) reapareceram na solução.
+A primeira intervenção reduziu as violações de doze para seis. A segunda mudou a configuração das duas últimas linhas. As duas casas liberadas, (2,1) e (3,4), voltaram a receber o dígito 3 na solução final.
 
 ### 4.3 Outra cadeia após uma falha de coluna
 
