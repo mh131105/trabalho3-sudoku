@@ -1,6 +1,6 @@
 # Análise Crítica — Trabalho 3
 
-**Equipe** · Matheus Garcia, Gabriel Gregório, Lucas Melo, Murillo Rafael, Samuel Castro e Samuel Izumisawa
+**Equipe** · Matheus Henrique de Oliveira Garcia, Gabriel Gregório dos Santos Vitor, Lucas Melo dos Santos, Murillo Rafael de Alcântara Mota, Samuel de Sousa Castro e Samuel Mendes Izumisawa
 
 **Repositório** · [mh131105/trabalho3-sudoku](https://github.com/mh131105/trabalho3-sudoku)
 
